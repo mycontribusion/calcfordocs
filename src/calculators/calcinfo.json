@@ -575,5 +575,20 @@
       "hemodialysis"
     ],
     "guide": "URR (Urea Reduction Ratio) = [(Pre BUN − Post BUN) ÷ Pre BUN] × 100. Units cancel — valid regardless of mmol/L or mg/dL. Adequacy targets: URR ≥65% = adequate HD session (KDOQI target); URR <65% = inadequate — review session time, blood flow rate, or access. Kt/V ≥1.2 equivalent adequacy measure."
+  },
+  {
+    "name": "Pediatric Transfusion Calculator",
+    "id": "pediatric_anemia_correction",
+    "description": "Calculate pediatric blood transfusion volume based on weight, observed and target Hb/PCV, and blood product type.",
+    "keywords": [
+      "transfusion",
+      "blood volume",
+      "pediatric transfusion",
+      "blood to give",
+      "pediatric anemia",
+      "pcv",
+      "hb"
+    ],
+    "guide": "Transfusion Volume (mL) = Weight (kg) × (Target Hb − Observed Hb) × Factor. Factors: Whole Blood = 6, Sedimented Red Cells = 4, Packed RBCs = 3, Custom PCV = 3 ÷ (PCV % ÷ 100). Hb (g/dL) ≈ PCV (%) ÷ 3."
   }
 ]
