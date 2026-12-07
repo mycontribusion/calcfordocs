@@ -34,7 +34,7 @@ const ARRANGEMENTS = {
   og: ["pregnancy_calculator", "bishop_score"],
   peds: ["apgar_score", "pediatric_weight_calc", "pediatric_age_estimator", "pediatric_anemia_correction", "dextrose_fortifier", "blood_volume_estimator", "ballard_score"],
   electrolytes: ["glucose_converter", "serum_osmolality", "anion_gap_delta_ratio", "hypokalemia_correction", "hyponatremia_correction", "corrected_sodium", "corrected_calcium", "calcium_phosphate_product", "lab_converter", "egfr_calculator", "urea_creatinine_ratio"],
-  med: ["sofa_score", "curb65_score", "af_stroke_risk_cha2ds2vasc", "wells_dvt_score", "wells_pe_score", "stroke_score_siriraj", "ecg_waveforms", "mmse_calculator", "dar_risk_assessment", "heart_failure_framingham", "cardiac_axis", "saag_calculator", "dialysis_adequacy", "dialysis_prescription"],
+  med: ["sofa_score", "curb65_score", "af_stroke_risk_cha2ds2vasc", "wells_dvt_score", "wells_pe_score", "stroke_score_siriraj", "nihss_score", "ecg_waveforms", "mmse_calculator", "dar_risk_assessment", "heart_failure_framingham", "cardiac_axis", "saag_calculator", "dialysis_adequacy", "dialysis_prescription"],
   meds: ["drug_volume_calc", "dosage_calculator", "iv_infusion_rate", "parkland_formula", "dextrose_fortifier", "electrolyte_unit_conv"],
   surg: ["rule_of_nines", "parkland_formula", "ipss_score"]
 };
@@ -46,6 +46,45 @@ function MainApp() {
     const favoriteMatch = path.match(/^\/favorite\/([^/]+)/);
     return calcMatch ? calcMatch[1] : favoriteMatch ? favoriteMatch[1] : null;
   });
+
+  // Dynamic per-route metadata for SEO + social previews
+  useEffect(() => {
+    const info = calcinfo.find((c) => c.id === activeCalc);
+    const title = info ? `${info.name} – CalcForDocs` : "CalcForDocs";
+    const desc = info?.description || "Clinical calculators for doctors";
+    const canonicalUrl = info
+      ? `https://calcfordocs.vercel.app/calc/${info.id}`
+      : "https://calcfordocs.vercel.app/";
+
+    document.title = title;
+
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute("content", desc);
+
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement("link");
+      canonical.setAttribute("rel", "canonical");
+      document.head.appendChild(canonical);
+    }
+    canonical.setAttribute("href", canonicalUrl);
+
+    const ogTags = {
+      "og:title": title,
+      "og:description": desc,
+      "og:url": canonicalUrl,
+      "og:type": "website",
+    };
+    Object.entries(ogTags).forEach(([property, content]) => {
+      let tag = document.querySelector(`meta[property="${property}"]`);
+      if (!tag) {
+        tag = document.createElement("meta");
+        tag.setAttribute("property", property);
+        document.head.appendChild(tag);
+      }
+      tag.setAttribute("content", content);
+    });
+  }, [activeCalc]);
   const [theme, setTheme] = useState("light");
   const [searchTerm, setSearchTerm] = useState("");
   const [activePanel, setActivePanel] = useState(() => {

@@ -38,6 +38,7 @@ import SpO2FiO2Ratio from "./SpO2FiO2Ratio";
 import SimpleCalculator from "./SimpleCalculator";
 import CURB65Calculator from "./CURB65Calculator";
 import SirirajScore from "./SirirajScore";
+import NIHSSCalculator from "./NIHSSCalculator";
 import DAR2026RiskCalculator from "./DAR2026RiskCalculator";
 import MMSECalculator from "./MMSECalculator";
 import IPSSCalculator from "./IPSSCalculator";
@@ -92,6 +93,7 @@ const CALCULATOR_MAP = {
   simple_calculator: SimpleCalculator,
   curb65_score: CURB65Calculator,
   stroke_score_siriraj: SirirajScore,
+  nihss_score: NIHSSCalculator,
   dar_risk_assessment: DAR2026RiskCalculator,
   mmse_calculator: MMSECalculator,
   ipss_score: IPSSCalculator,

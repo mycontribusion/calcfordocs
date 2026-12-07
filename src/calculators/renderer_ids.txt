@@ -40,6 +40,7 @@ simple_calculator
 sofa_score
 spo2_fio2_ratio
 stroke_score_siriraj
+nihss_score
 timer_calculator
 urea_creatinine_ratio
 wells_dvt_score

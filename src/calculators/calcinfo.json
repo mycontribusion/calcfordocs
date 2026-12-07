@@ -468,6 +468,17 @@
     "guide": "Siriraj Stroke Score (SSS) = (2.5 × Consciousness) + (2 × Vomiting) + (2 × Headache) + (0.1 × Diastolic BP) − (3 × Atheroma) − 12. Interpretation: >1 likely hemorrhagic stroke, <−1 likely ischemic stroke, −1 to 1 indeterminate (imaging required). Atheroma: DM, claudication, angina/ACS, or history of TIA."
   },
   {
+    "name": "NIHSS Stroke Score",
+    "id": "nihss_score",
+    "description": "NIH Stroke Scale for quantifying acute stroke severity.",
+    "keywords": [
+      "nihss",
+      "stroke",
+      "neurology"
+    ],
+    "guide": "NIHSS: 15 items scored 0-42. 0 no symptoms, 1-4 minor, 5-15 moderate, 16-20 moderate-severe, 21-42 severe. Guides thrombolysis/thrombectomy and prognosis."
+  },
+  {
     "name": "CHA2DS2-VASc Score",
     "id": "af_stroke_risk_cha2ds2vasc",
     "description": "CHA2DS2-VASc score for assessing stroke risk in atrial fibrillation patients.",
@@ -588,21 +599,6 @@
       "kt/v",
       "urea reduction ratio",
       "hemodialysis"
-    ],
-    "guide": "URR (Urea Reduction Ratio) = [(Pre BUN − Post BUN) ÷ Pre BUN] × 100. Units cancel — valid regardless of mmol/L or mg/dL. Adequacy targets: URR ≥65% = adequate HD session (KDOQI target); URR <65% = inadequate — review session time, blood flow rate, or access. Kt/V ≥1.2 equivalent adequacy measure."
-  },
-  {
-    "name": "Pediatric Transfusion Calculator",
-    "id": "pediatric_anemia_correction",
-    "description": "Calculate pediatric blood transfusion volume based on weight, observed and target Hb/PCV, and blood product type.",
-    "keywords": [
-      "transfusion",
-      "blood volume",
-      "pediatric transfusion",
-      "blood to give",
-      "pediatric anemia",
-      "pcv",
-      "hb"
     ],
     "guide": "URR (Urea Reduction Ratio) = [(Pre BUN − Post BUN) ÷ Pre BUN] × 100. Units cancel — valid regardless of mmol/L or mg/dL. Adequacy targets: URR ≥65% = adequate HD session (KDOQI target); URR <65% = inadequate — review session time, blood flow rate, or access. Kt/V ≥1.2 equivalent adequacy measure."
   }

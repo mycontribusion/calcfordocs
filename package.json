@@ -20,6 +20,7 @@
   "scripts": {
     "start": "vite",
     "build": "vite build",
+    "postbuild": "node scripts/prerender.mjs",
     "preview": "vite preview"
   },
   "eslintConfig": {
