@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-globals */
 import { clientsClaim } from 'workbox-core';
-import { precacheAndRoute, createHandlerBoundToURL, matchPrecache } from 'workbox-precaching';
+import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching';
 import { registerRoute, NavigationRoute, setCatchHandler } from 'workbox-routing';
 import { CacheFirst, NetworkOnly, StaleWhileRevalidate } from 'workbox-strategies';
 import { ExpirationPlugin } from 'workbox-expiration';
@@ -21,17 +21,7 @@ self.addEventListener('message', (event) => {
 precacheAndRoute(self.__WB_MANIFEST);
 
 // ✅ Allow offline deep-links (App Shell pattern)
-// Prefer pre-rendered HTML for /calc/:id routes, fall back to app shell
-const handler = async ({ request, url }) => {
-  // Try pre-rendered file first (e.g. /calc/egfr_calculator/index.html)
-  const precached = await matchPrecache(url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname + '/index.html');
-  if (precached) return precached;
-  // Also try exact path
-  const exact = await matchPrecache(url.pathname);
-  if (exact) return exact;
-  // Fall back to app shell
-  return createHandlerBoundToURL('/index.html')({ request, url });
-};
+const handler = createHandlerBoundToURL('/index.html');
 const navigationRoute = new NavigationRoute(handler, {
   denylist: [/^\/_/, /^\/api/],
 });

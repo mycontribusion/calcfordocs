@@ -46,45 +46,6 @@ function MainApp() {
     const favoriteMatch = path.match(/^\/favorite\/([^/]+)/);
     return calcMatch ? calcMatch[1] : favoriteMatch ? favoriteMatch[1] : null;
   });
-
-  // Dynamic per-route metadata for SEO + social previews
-  useEffect(() => {
-    const info = calcinfo.find((c) => c.id === activeCalc);
-    const title = info ? `${info.name} – CalcForDocs` : "CalcForDocs";
-    const desc = info?.description || "Clinical calculators for doctors";
-    const canonicalUrl = info
-      ? `https://calcfordocs.vercel.app/calc/${info.id}`
-      : "https://calcfordocs.vercel.app/";
-
-    document.title = title;
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute("content", desc);
-
-    let canonical = document.querySelector('link[rel="canonical"]');
-    if (!canonical) {
-      canonical = document.createElement("link");
-      canonical.setAttribute("rel", "canonical");
-      document.head.appendChild(canonical);
-    }
-    canonical.setAttribute("href", canonicalUrl);
-
-    const ogTags = {
-      "og:title": title,
-      "og:description": desc,
-      "og:url": canonicalUrl,
-      "og:type": "website",
-    };
-    Object.entries(ogTags).forEach(([property, content]) => {
-      let tag = document.querySelector(`meta[property="${property}"]`);
-      if (!tag) {
-        tag = document.createElement("meta");
-        tag.setAttribute("property", property);
-        document.head.appendChild(tag);
-      }
-      tag.setAttribute("content", content);
-    });
-  }, [activeCalc]);
   const [theme, setTheme] = useState("light");
   const [searchTerm, setSearchTerm] = useState("");
   const [activePanel, setActivePanel] = useState(() => {
