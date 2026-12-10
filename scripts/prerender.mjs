@@ -76,7 +76,7 @@ function buildHomepageRootHtml() {
   const links = calculators
     .map((c) => `<li><a href="/calc/${escapeHtml(c.id)}">${escapeHtml(c.name)}</a></li>`)
     .join('');
-  return `<main><h1>CalcForDocs – Free Medical Calculators for Doctors and Healthcare Professionals</h1><p>Free, professional medical calculators for doctors and healthcare professionals, including GCS, eGFR, BMI, CURB-65, SOFA, and 40+ clinical tools. All calculators work offline.</p><nav aria-label="All calculators"><h2>All Medical Calculators</h2><ul>${links}</ul></nav></main>`;
+  return `<main><h1>CalcForDocs – Free Medical Calculators for Doctors and Healthcare Professionals</h1><p>Offline clinical calculators for clinicians: Pregnancy EDD/EGA, eGFR, BMI, IV Fluid Drop Rate, Pediatric Weight, GCS &amp; 40+ bedside medical tools.</p><nav aria-label="All calculators"><h2>All Medical Calculators</h2><ul>${links}</ul></nav></main>`;
 }
 
 function injectRootHtml(html, rootHtml) {
@@ -326,12 +326,12 @@ for (const calc of calculators) {
 
 // Generate homepage prerendered version too (with full meta)
 const homepageTitle = 'CalcForDocs – Free Medical Calculators for Doctors & Healthcare Professionals';
-const homepageDescription = 'CalcForDocs: Free, professional medical calculators for doctors and healthcare professionals. Includes GCS, eGFR, BMI, CURB-65, SOFA, and 40+ clinical tools.';
+const homepageDescription = 'Offline clinical calculators for clinicians: Pregnancy EDD/EGA, eGFR, BMI, IV Fluid Drop Rate, Pediatric Weight, GCS & 40+ bedside medical tools.';
 const homepageStructuredData = {
   "@context": "https://schema.org",
   "@type": "MedicalWebPage",
   "name": "CalcForDocs",
-  "description": "Professional medical calculators for healthcare providers.",
+  "description": "Offline clinical calculators for clinicians: Pregnancy EDD/EGA, eGFR, BMI, IV Fluid Drop Rate, Pediatric Weight, GCS & 40+ bedside medical tools.",
   "url": BASE_URL + "/",
   "medicalAudience": "Healthcare Professionals",
   "keywords": "medical calculator, doctor tools, clinical scores, GCS, eGFR, BMI, SOFA, CURB-65",

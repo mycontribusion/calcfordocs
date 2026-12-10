@@ -358,7 +358,7 @@ function MainApp() {
     }
     return {
       title: "CalcForDocs – Free Medical Calculators for Doctors & Healthcare Professionals",
-      description: "CalcForDocs: Free, professional medical calculators for doctors and healthcare professionals. Includes GCS, eGFR, BMI, CURB-65, SOFA, and 40+ clinical tools.",
+      description: "Offline clinical calculators for clinicians: Pregnancy EDD/EGA, eGFR, BMI, IV Fluid Drop Rate, Pediatric Weight, GCS & 40+ bedside medical tools.",
       canonical: `${BASE_URL}/`,
       image: `${BASE_URL}/calculator-icon.png`,
       keywords: "medical calculator, doctor tools, clinical scores, GCS, eGFR, BMI, SOFA, CURB-65",
@@ -366,7 +366,7 @@ function MainApp() {
         "@context": "https://schema.org",
         "@type": "MedicalWebPage",
         "name": "CalcForDocs",
-        "description": "Professional medical calculators for healthcare providers.",
+          "description": "Offline clinical calculators for clinicians: Pregnancy EDD/EGA, eGFR, BMI, IV Fluid Drop Rate, Pediatric Weight, GCS & 40+ bedside medical tools.",
         "url": `${BASE_URL}/`,
         "medicalAudience": "Healthcare Professionals",
         "keywords": "medical calculator, doctor tools, clinical scores, GCS, eGFR, BMI, SOFA, CURB-65",
@@ -468,9 +468,9 @@ function MainApp() {
               <section className="site-intro">
                 <h1>Free Medical Calculators for Doctors</h1>
                 <p>
-                  Free, professional medical calculators for doctors and healthcare
-                  professionals, including GCS, eGFR, BMI, CURB-65, SOFA, and 40+
-                  clinical tools. All calculators work offline.
+                  Offline clinical calculators for clinicians: Pregnancy EDD/EGA,
+                  eGFR, BMI, IV Fluid Drop Rate, Pediatric Weight, GCS &amp; 40+
+                  bedside medical tools.
                 </p>
               </section>
             ))}

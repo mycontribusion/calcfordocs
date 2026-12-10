@@ -126,7 +126,7 @@ export default function handler(req, res) {
     const baseUrl = `${proto}://${host}`;
 
     const title = calc ? `${calc.name} – CalcForDocs` : 'CalcForDocs';
-    const description = calc?.description || (calc ? `${calc.name} calculator for healthcare professionals. ${calc.keywords?.join(', ')}` : 'Free, professional medical calculators for doctors and healthcare professionals.');
+    const description = calc?.description || (calc ? `${calc.name} calculator for healthcare professionals. ${calc.keywords?.join(', ')}` : 'Offline clinical calculators for clinicians: Pregnancy EDD/EGA, eGFR, BMI, IV Fluid Drop Rate, Pediatric Weight, GCS & 40+ bedside medical tools.');
     const url = slug ? `${baseUrl}/calc/${slug}` : `${baseUrl}/`;
     const image = `${baseUrl}/calculator-icon.png`;
 

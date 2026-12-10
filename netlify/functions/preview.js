@@ -5,7 +5,7 @@ exports.handler = async function(event, context) {
   const slug = event.queryStringParameters && event.queryStringParameters.slug;
   const calc = calcInfo.find(c => c.id === slug);
   const title = calc ? `${calc.name} – CalcForDocs` : 'CalcForDocs';
-  const description = calc && calc.description ? calc.description : 'Clinical decision‑support calculator';
+  const description = calc && calc.description ? calc.description : 'Offline clinical calculators for clinicians: Pregnancy EDD/EGA, eGFR, BMI, IV Fluid Drop Rate, Pediatric Weight, GCS & 40+ bedside medical tools.';
   const url = `https://${event.headers.host}/calc/${slug || ''}`;
 
   const html = `<!doctype html>
