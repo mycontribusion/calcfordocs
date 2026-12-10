@@ -72,12 +72,8 @@
       Learn how to configure a non-root public URL by running `npm run build`.
     -->
   <title>CalcForDocs</title>
-  <!-- React Helmet context (populated at runtime for per-page SEO) -->
-  <script id="helmet-context" type="application/json"></script>
-  <!-- hreflang alternates -->
-  <link rel="alternate" hreflang="en" href="https://calcfordocs.vercel.app/" />
-  <link rel="alternate" hreflang="en-US" href="https://calcfordocs.vercel.app/" />
-  <link rel="alternate" hreflang="x-default" href="https://calcfordocs.vercel.app/" />
+  <!-- hreflang alternates are injected per-page by scripts/prerender.mjs at build time
+       and by react-helmet-async at runtime. Do NOT hardcode them here (causes duplicates). -->
 </head>
 
 <body>
