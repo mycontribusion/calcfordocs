@@ -95,6 +95,10 @@ function MainApp() {
   }, [toastNotice]);
 
   const [showBanner, setShowBanner] = useState(false); // banner UI state
+  // Disclaimer stays collapsed by default: it must not be part of the initial
+  // rendered DOM, otherwise Google lifts it as the search-result snippet
+  // (it was the only full sentence on the page). Toggled from the footer.
+  const [showDisclaimer, setShowDisclaimer] = useState(false);
   const headerRef = useRef(null);
   const scrollRef = useRef(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -450,6 +454,27 @@ function MainApp() {
           {/* 🌐 My Other Apps */}
           <MyOtherApps />
 
+          {/* 📝 Intro — the prose Google should snippet. Mirrors the
+              prerendered HTML in scripts/prerender.mjs (which React replaces
+              on mount); without this the footer disclaimer was the only
+              sentence in the rendered DOM and became the search snippet. */}
+          {activePanel !== "feedback" &&
+            (currentCalc ? (
+              <section className="site-intro">
+                <h1>{currentCalc.name}</h1>
+                {currentCalc.description && <p>{currentCalc.description}</p>}
+              </section>
+            ) : (
+              <section className="site-intro">
+                <h1>Free Medical Calculators for Doctors</h1>
+                <p>
+                  Free, professional medical calculators for doctors and healthcare
+                  professionals, including GCS, eGFR, BMI, CURB-65, SOFA, and 40+
+                  clinical tools. All calculators work offline.
+                </p>
+              </section>
+            ))}
+
           {/* 🔘 Speciality Toggle */}
           <div className={`view-toggle-container ${canScrollLeft ? "can-scroll-left" : ""} ${canScrollRight ? "can-scroll-right" : ""}`}>
             <div
@@ -539,11 +564,23 @@ function MainApp() {
                 💡 Provide Feedback / Report Bug
               </button>
             </div>
-            <p className="disclaimer">
-              <strong>Disclaimer:</strong> This tool is intended for use by healthcare professionals for informational purposes only.
-              It is not a substitute for clinical judgment. All calculations should be verified independently before
-              making clinical decisions. The authors assume no liability for errors or clinical outcomes.
-            </p>
+            {/* Collapsed by default + data-nosnippet: keep this legal text out
+                of Google's snippet (see showDisclaimer above). */}
+            <button
+              type="button"
+              className="disclaimer-toggle"
+              onClick={() => setShowDisclaimer((v) => !v)}
+              aria-expanded={showDisclaimer}
+            >
+              Disclaimer {showDisclaimer ? "▴" : "▾"}
+            </button>
+            {showDisclaimer && (
+              <p className="disclaimer" data-nosnippet>
+                <strong>Disclaimer:</strong> This tool is intended for use by healthcare professionals for informational purposes only.
+                It is not a substitute for clinical judgment. All calculations should be verified independently before
+                making clinical decisions. The authors assume no liability for errors or clinical outcomes.
+              </p>
+            )}
             <p className="copyright">© {new Date().getFullYear()} CalcForDocs</p>
           </footer>
 

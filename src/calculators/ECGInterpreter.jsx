@@ -472,7 +472,7 @@ export default function ECGInterpreter() {
 
       <ResetButton onClick={reset} />
 
-      <p className="calc-disclaimer">
+      <p className="calc-disclaimer" data-nosnippet>
         Disclaimer: Interpret ECG measurements alongside the overall ECG and clinical context.
       </p>
     </div>

@@ -655,6 +655,46 @@ textarea::placeholder {
   opacity: 0.85;
 }
 
+/* Collapsed-by-default disclaimer trigger (footer) */
+.disclaimer-toggle {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 4px 8px;
+  opacity: 0.85;
+}
+
+.disclaimer-toggle:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+/* Homepage / calculator intro prose (also the text Google snippets) */
+.site-intro {
+  text-align: center;
+  max-width: 720px;
+  margin: 4px auto 16px;
+  padding: 0 16px;
+}
+
+.site-intro h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  margin: 0 0 6px;
+  color: var(--text-primary);
+}
+
+.site-intro p {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
 .copyright {
   font-size: 0.8rem;
   color: var(--text-muted);
