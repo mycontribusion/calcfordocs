@@ -66,6 +66,7 @@ function MainApp() {
   });
   const [theme, setTheme] = useState("light");
   const [searchTerm, setSearchTerm] = useState("");
+  const [previousView, setPreviousView] = useState("default");
   const [activePanel, setActivePanel] = useState(() => {
     return window.location.pathname === "/feedback" ? "feedback" : null;
   }); // dropdown state
@@ -244,37 +245,48 @@ function MainApp() {
       const newActive = prev === id ? null : id;
       if (newActive) {
         track("calculator_opened", { calculatorId: newActive });
+        // Exit search view on result click, restoring previous view, but keep searchTerm
+        if (view === "search") {
+          setView(previousView || "default");
+        }
       }
       return newActive;
     });
-  }, []);
+  }, [view, previousView]);
 
   /* 🔍 Filtered & Ordered Calculators */
   const deferredSearchTerm = useDeferredValue(searchTerm);
   const filteredCalcs = useMemo(() => {
+    const inSearchView = view === "search";
     const lowerTerm = deferredSearchTerm.toLowerCase();
-    let base = calcinfo.filter(
-      (item) =>
-        item.name.toLowerCase().includes(lowerTerm) ||
-        item.id.toLowerCase().includes(lowerTerm) ||
-        item.description?.toLowerCase().includes(lowerTerm) ||
-        item.keywords?.some((k) => k.toLowerCase().includes(lowerTerm)) ||
-        item.guide?.toLowerCase().includes(lowerTerm)
-    );
 
-    if (view === "favorites") {
-      base = base.filter(item => favorites.includes(item.id));
-    } else if (view !== "default" && ARRANGEMENTS[view]) {
-      const priority = ARRANGEMENTS[view];
-      base = [...base].sort((a, b) => {
-        const indexA = priority.indexOf(a.id);
-        const indexB = priority.indexOf(b.id);
+    let base;
+    if (inSearchView) {
+      base = calcinfo.filter(
+        (item) =>
+          !lowerTerm ||
+          item.name.toLowerCase().includes(lowerTerm) ||
+          item.id.toLowerCase().includes(lowerTerm) ||
+          item.description?.toLowerCase().includes(lowerTerm) ||
+          item.keywords?.some((k) => k.toLowerCase().includes(lowerTerm)) ||
+          item.guide?.toLowerCase().includes(lowerTerm)
+      );
+    } else {
+      base = [...calcinfo];
+      if (view === "favorites") {
+        base = base.filter(item => favorites.includes(item.id));
+      } else if (view !== "default" && ARRANGEMENTS[view]) {
+        const priority = ARRANGEMENTS[view];
+        base = [...base].sort((a, b) => {
+          const indexA = priority.indexOf(a.id);
+          const indexB = priority.indexOf(b.id);
 
-        if (indexA !== -1 && indexB !== -1) return indexA - indexB;
-        if (indexA !== -1) return -1;
-        if (indexB !== -1) return 1;
-        return 0;
-      });
+          if (indexA !== -1 && indexB !== -1) return indexA - indexB;
+          if (indexA !== -1) return -1;
+          if (indexB !== -1) return 1;
+          return 0;
+        });
+      }
     }
 
     return base;
@@ -587,11 +599,17 @@ function MainApp() {
 
           {/* 🔍 Floating Search — edge-docked handle, panel opens at the top.
               Collapses whenever a calculator or specialty button is clicked. */}
-          <GlobalSearch
-            value={searchTerm}
-            onChange={setSearchTerm}
-            collapseSignal={`${activeCalc ?? ""}|${view}`}
-          />
+           <GlobalSearch
+             value={searchTerm}
+             onChange={(val) => {
+               setSearchTerm(val);
+               if (val.trim() !== "" && view !== "search") {
+                 setPreviousView(view);
+                 setView("search");
+               }
+             }}
+             collapseSignal={`${activeCalc ?? ""}|${view}`}
+           />
         </>
       )}
     </div>
