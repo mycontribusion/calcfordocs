@@ -22,8 +22,18 @@ export default function GlobalSearch({
   variant = "floating",
   containerRef,
   collapseSignal,
+  onOpen,
+  expanded,
+  onExpandedChange,
 }) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [internalExpanded, setInternalExpanded] = useState(false);
+  const isExpanded = expanded !== undefined ? expanded : internalExpanded;
+  const setIsExpanded = (next) => {
+    const val = typeof next === "function" ? next(isExpanded) : next;
+    if (expanded === undefined) setInternalExpanded(val);
+    if (onExpandedChange) onExpandedChange(val);
+    if (val && onOpen) onOpen();
+  };
   const panelRef = useRef(null);
 
   /* Derive whether a calculator is currently open from the collapseSignal.
@@ -70,7 +80,13 @@ export default function GlobalSearch({
       <div className="global-search-floating">
         <button
           className={`global-search-toggle ${isCalculatorOpen ? "calculator-open" : ""}`}
-          onClick={() => setIsExpanded((prev) => !prev)}
+          onClick={() => {
+            setIsExpanded((prev) => {
+              const next = !prev;
+              if (next && onOpen) onOpen();
+              return next;
+            });
+          }}
           aria-label={isExpanded ? "Close search" : "Open search"}
           aria-expanded={isExpanded}
         >

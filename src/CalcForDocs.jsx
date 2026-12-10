@@ -167,6 +167,8 @@ function MainApp() {
 
     if (activePanel === "feedback") {
       newPath = "/feedback";
+    } else if (view === "search") {
+      newPath = "/view/search";
     } else if (activeCalc) {
       if (view === "favorites") {
         newPath = `/favorite/${activeCalc}`;
@@ -608,7 +610,16 @@ function MainApp() {
                  setView("search");
                }
              }}
-             collapseSignal={`${activeCalc ?? ""}|${view}`}
+             expanded={view === "search"}
+             onExpandedChange={(val) => {
+               if (val && view !== "search") {
+                 setPreviousView(view);
+                 setView("search");
+               } else if (!val && view === "search") {
+                 setView(previousView || "default");
+               }
+             }}
+             collapseSignal={`${activeCalc ?? ""}`}
            />
         </>
       )}

@@ -50,7 +50,7 @@ export function SEO({
       ))}
       <link rel="canonical" href={pageUrl} />
       {hreflang.map((h, i) => (
-        <link key={i} rel="alternate" hreflang={h.lang} href={h.href} />
+        <link key={i} rel="alternate" hrefLang={h.lang} href={h.href} />
       ))}
       {structuredData && (
         <script type="application/ld+json">
