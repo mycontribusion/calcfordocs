@@ -10,8 +10,12 @@ import GlobalSearch from "./components/GlobalSearch";
 import UpdateBanner from "./components/UpdateBanner";
 import InstallPrompt from "./components/InstallPrompt";
 import MyOtherApps from "./components/MyOtherApps";
+import SEO from "./components/SEO";
+import NotFound from "./components/NotFound";
 import { PatientProvider } from './calculators/PatientContext';
 import { FavoritesProvider, useFavorites } from './calculators/FavoritesContext';
+
+const BASE_URL = 'https://calcfordocs.vercel.app';
 
 
 const TabStarIcon = () => (
@@ -258,124 +262,286 @@ function MainApp() {
     return base;
   }, [deferredSearchTerm, view, favorites]);
 
+  /* 📊 SEO Data for Current Page */
+  const currentCalc = useMemo(() => {
+    if (!activeCalc) return null;
+    return calcinfo.find((c) => c.id === activeCalc);
+  }, [activeCalc]);
+
+  const pageSeo = useMemo(() => {
+    if (activePanel === "feedback") {
+      return {
+        title: "Feedback – CalcForDocs",
+        description: "Send feedback, report bugs, or suggest new medical calculators for CalcForDocs.",
+        canonical: `${BASE_URL}/feedback`,
+        noindex: true
+      };
+    }
+    if (currentCalc) {
+      return {
+        title: `${currentCalc.name} – CalcForDocs`,
+        description: `${currentCalc.description} Free medical calculator for healthcare professionals. Keywords: ${currentCalc.keywords?.join(', ')}.`,
+        canonical: `${BASE_URL}/calc/${currentCalc.id}`,
+        image: `${BASE_URL}/calculator-icon.png`,
+        keywords: currentCalc.keywords?.join(', '),
+        structuredData: {
+          "@context": "https://schema.org",
+          "@type": "MedicalWebPage",
+          "name": `${currentCalc.name} – CalcForDocs`,
+          "description": currentCalc.description,
+          "url": `${BASE_URL}/calc/${currentCalc.id}`,
+          "medicalAudience": "Healthcare Professionals",
+          "keywords": currentCalc.keywords?.join(', ') || "medical calculator",
+          "publisher": {
+            "@type": "Organization",
+            "name": "CalcForDocs",
+            "url": BASE_URL,
+            "logo": {
+              "@type": "ImageObject",
+              "url": `${BASE_URL}/logo.png`
+            }
+          },
+          "about": {
+            "@type": "MedicalEntity",
+            "name": currentCalc.name,
+            "description": currentCalc.description
+          }
+        },
+        breadcrumbs: {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "Home",
+              "item": `${BASE_URL}/`
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Medical Calculators",
+              "item": `${BASE_URL}/`
+            },
+            {
+              "@type": "ListItem",
+              "position": 3,
+              "name": currentCalc.name,
+              "item": `${BASE_URL}/calc/${currentCalc.id}`
+            }
+          ]
+        },
+        hreflang: [
+          { lang: "en", href: `${BASE_URL}/calc/${currentCalc.id}` },
+          { lang: "en-US", href: `${BASE_URL}/calc/${currentCalc.id}` },
+          { lang: "x-default", href: `${BASE_URL}/calc/${currentCalc.id}` }
+        ]
+      };
+    }
+    return {
+      title: "CalcForDocs – Free Medical Calculators for Doctors & Healthcare Professionals",
+      description: "CalcForDocs: Free, professional medical calculators for doctors and healthcare professionals. Includes GCS, eGFR, BMI, CURB-65, SOFA, and 40+ clinical tools.",
+      canonical: `${BASE_URL}/`,
+      image: `${BASE_URL}/calculator-icon.png`,
+      keywords: "medical calculator, doctor tools, clinical scores, GCS, eGFR, BMI, SOFA, CURB-65",
+      structuredData: {
+        "@context": "https://schema.org",
+        "@type": "MedicalWebPage",
+        "name": "CalcForDocs",
+        "description": "Professional medical calculators for healthcare providers.",
+        "url": `${BASE_URL}/`,
+        "medicalAudience": "Healthcare Professionals",
+        "keywords": "medical calculator, doctor tools, clinical scores, GCS, eGFR, BMI, SOFA, CURB-65",
+        "publisher": {
+          "@type": "Organization",
+          "name": "CalcForDocs",
+          "url": BASE_URL,
+          "logo": {
+            "@type": "ImageObject",
+            "url": `${BASE_URL}/logo.png`
+          }
+        }
+      },
+      breadcrumbs: {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": `${BASE_URL}/`
+          }
+        ]
+      },
+      hreflang: [
+        { lang: "en", href: `${BASE_URL}/` },
+        { lang: "en-US", href: `${BASE_URL}/` },
+        { lang: "x-default", href: `${BASE_URL}/` }
+      ]
+    };
+  }, [activeCalc, activePanel, currentCalc]);
+
+  /* 🚫 404 for unknown calculator routes */
+  const isUnknownCalc = activeCalc && !currentCalc;
+
   return (
     <div className={`calcfordocs ${theme}`}>
+      {isUnknownCalc ? (
+        <NotFound />
+      ) : (
+        <>
+          <SEO
+            title={pageSeo.title}
+            description={pageSeo.description}
+            canonical={pageSeo.canonical}
+            image={pageSeo.image}
+            keywords={pageSeo.keywords}
+            structuredData={pageSeo.structuredData}
+            breadcrumbs={pageSeo.breadcrumbs}
+            hreflang={pageSeo.hreflang}
+            noindex={pageSeo.noindex}
+          />
 
-      {/* Toast Notice */}
-      {toastNotice && (
-        <div className={`fav-toast-notice ${toastNotice.isFav ? "added" : "removed"}`}>
-          {toastNotice.message}
-        </div>
-      )}
+          {/* Toast Notice */}
+          {toastNotice && (
+            <div className={`fav-toast-notice ${toastNotice.isFav ? "added" : "removed"}`}>
+              {toastNotice.message}
+            </div>
+          )}
 
-      {/* Update Banner */}
-      <UpdateBanner
-        show={showBanner}
-        onUpdate={() => {
-          refreshApp(); // triggers SW skipWaiting + reload
-          setShowBanner(false); // hide banner
-        }}
-        onClose={() => setShowBanner(false)} // Later button hides banner
-      />
+          {/* Update Banner */}
+          <UpdateBanner
+            show={showBanner}
+            onUpdate={() => {
+              refreshApp();
+              setShowBanner(false);
+            }}
+            onClose={() => setShowBanner(false)}
+          />
 
-      {/* 📲 Auto-showing PWA install prompt (hidden once installed) */}
-      <InstallPrompt />
+          {/* 📲 Auto-showing PWA install prompt (hidden once installed) */}
+          <InstallPrompt />
 
-      {/* 🧭 Header */}
-      <div ref={headerRef}>
-        <Header
-          theme={theme}
-          toggleTheme={toggleTheme}
-          activePanel={activePanel}
-          setActivePanel={setActivePanel}
-        />
-      </div>
+          {/* 🧭 Header */}
+          <div ref={headerRef}>
+            <Header
+              theme={theme}
+              toggleTheme={toggleTheme}
+              activePanel={activePanel}
+              setActivePanel={setActivePanel}
+            />
+          </div>
 
-      {/* 🌐 My Other Apps */}
-      <MyOtherApps />
+          {/* 🌐 My Other Apps */}
+          <MyOtherApps />
 
-      {/* 🔘 Speciality Toggle */}
-      <div className={`view-toggle-container ${canScrollLeft ? "can-scroll-left" : ""} ${canScrollRight ? "can-scroll-right" : ""}`}>
-        <div
-          className="view-toggle"
-          ref={scrollRef}
-          onScroll={checkScroll}
-        >
-          {["favorites", "default", "og", "peds", "electrolytes", "meds", "med", "surg"].map((v) => {
-            const labels = {
-              favorites: "Favorites",
-              default: "Default",
-              og: "O&G",
-              peds: "Peds",
-              electrolytes: "Lab",
-              meds: "Drugs",
-              med: "Medicine",
-              surg: "Surgery"
-            };
-            return (
+          {/* 🔘 Speciality Toggle */}
+          <div className={`view-toggle-container ${canScrollLeft ? "can-scroll-left" : ""} ${canScrollRight ? "can-scroll-right" : ""}`}>
+            <div
+              className="view-toggle"
+              ref={scrollRef}
+              onScroll={checkScroll}
+            >
+              {["favorites", "default", "og", "peds", "electrolytes", "meds", "med", "surg"].map((v) => {
+                const labels = {
+                  favorites: "Favorites",
+                  default: "Default",
+                  og: "O&G",
+                  peds: "Peds",
+                  electrolytes: "Lab",
+                  meds: "Drugs",
+                  med: "Medicine",
+                  surg: "Surgery"
+                };
+                return (
+                  <button
+                    key={v}
+                    className={`view-btn ${v === "favorites" ? "fav-tab" : ""} ${view === v ? "active" : ""}`}
+                    onClick={() => {
+                      setView(v);
+                      track("category_viewed", { category: labels[v] });
+                    }}
+                  >
+                    {v === "favorites" && <TabStarIcon filled={view === "favorites"} />}
+                    <span>{labels[v]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 🧮 Calculator Grid */}
+          <CalculatorGrid
+            calcs={filteredCalcs}
+            activeCalc={activeCalc}
+            toggleCalc={toggleCalc}
+            view={view}
+            onFavToggleNotice={triggerToastNotice}
+          />
+          {/* 🔗 Related Calculators — Internal Linking for SEO */}
+          {currentCalc && (
+            <section className="related-calculators">
+              <h3>Related Calculators</h3>
+              <div className="related-calculator-list">
+                {calcinfo
+                  .filter((c) => c.id !== currentCalc.id)
+                  .slice(0, 6)
+                  .map((c) => (
+                    <a
+                      key={c.id}
+                      href={`/calc/${c.id}`}
+                      className="related-calc-link"
+                      title={c.name}
+                    >
+                      {c.name}
+                    </a>
+                  ))}
+              </div>
+            </section>
+          )}
+
+          {/* 📜 Footer Disclaimer */}
+          <footer className="app-footer">
+            <div style={{ marginBottom: 12 }}>
               <button
-                key={v}
-                className={`view-btn ${v === "favorites" ? "fav-tab" : ""} ${view === v ? "active" : ""}`}
+                className="footer-feedback-btn"
                 onClick={() => {
-                  setView(v);
-                  track("category_viewed", { category: labels[v] });
+                  setActivePanel("feedback");
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: '#007bff',
+                  cursor: 'pointer',
+                  fontSize: '0.9rem',
+                  fontWeight: '500',
+                  padding: '8px 12px',
+                  borderRadius: '6px',
+                  backgroundColor: 'rgba(0,123,255,0.05)'
                 }}
               >
-                {v === "favorites" && <TabStarIcon filled={view === "favorites"} />}
-                <span>{labels[v]}</span>
+                💡 Provide Feedback / Report Bug
               </button>
-            );
-          })}
-        </div>
-      </div>
+            </div>
+            <p className="disclaimer">
+              <strong>Disclaimer:</strong> This tool is intended for use by healthcare professionals for informational purposes only.
+              It is not a substitute for clinical judgment. All calculations should be verified independently before
+              making clinical decisions. The authors assume no liability for errors or clinical outcomes.
+            </p>
+            <p className="copyright">© {new Date().getFullYear()} CalcForDocs</p>
+          </footer>
 
-      {/* 🧮 Calculator Grid */}
-      <CalculatorGrid
-        calcs={filteredCalcs}
-        activeCalc={activeCalc}
-        toggleCalc={toggleCalc}
-        view={view}
-        onFavToggleNotice={triggerToastNotice}
-      />
-      {/* 📜 Footer Disclaimer */}
-      <footer className="app-footer">
-        <div style={{ marginBottom: 12 }}>
-          <button
-            className="footer-feedback-btn"
-            onClick={() => {
-              setActivePanel("feedback");
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: '#007bff',
-              cursor: 'pointer',
-              fontSize: '0.9rem',
-              fontWeight: '500',
-              padding: '8px 12px',
-              borderRadius: '6px',
-              backgroundColor: 'rgba(0,123,255,0.05)'
-            }}
-          >
-            💡 Provide Feedback / Report Bug
-          </button>
-        </div>
-        <p className="disclaimer">
-          <strong>Disclaimer:</strong> This tool is intended for use by healthcare professionals for informational purposes only.
-          It is not a substitute for clinical judgment. All calculations should be verified independently before
-          making clinical decisions. The authors assume no liability for errors or clinical outcomes.
-        </p>
-        <p className="copyright">© {new Date().getFullYear()} CalcForDocs</p>
-      </footer>
-
-      {/* 🔍 Floating Search — edge-docked handle, panel opens at the top.
-          Collapses whenever a calculator or specialty button is clicked. */}
-      <GlobalSearch
-        value={searchTerm}
-        onChange={setSearchTerm}
-        collapseSignal={`${activeCalc ?? ""}|${view}`}
-      />
+          {/* 🔍 Floating Search — edge-docked handle, panel opens at the top.
+              Collapses whenever a calculator or specialty button is clicked. */}
+          <GlobalSearch
+            value={searchTerm}
+            onChange={setSearchTerm}
+            collapseSignal={`${activeCalc ?? ""}|${view}`}
+          />
+        </>
+      )}
     </div>
   );
 }

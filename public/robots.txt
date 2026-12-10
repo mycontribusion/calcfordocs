@@ -1,5 +1,13 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
 
+# Disallow admin and internal paths
+Disallow: /api/
+Disallow: /_vercel/
+Disallow: /_netlify/
+Disallow: /favorites
+Disallow: /feedback
+
+# Sitemap
 Sitemap: https://calcfordocs.vercel.app/sitemap.xml

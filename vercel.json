@@ -7,7 +7,11 @@
   "rewrites": [
     {
       "source": "/calc/:slug",
-      "destination": "/api/preview?slug=:slug"
+      "destination": "/calc/:slug/index.html"
+    },
+    {
+      "source": "/404",
+      "destination": "/404.html"
     },
     {
       "source": "/(.*)",

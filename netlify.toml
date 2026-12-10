@@ -4,10 +4,13 @@
 
 [[redirects]]
   from = "/calc/:slug"
-  to = "/.netlify/functions/preview?slug=:slug"
+  to = "/calc/:slug/index.html"
   status = 200
-  force = true
-  headers = {Cache-Control = "s-maxage=3600, stale-while-revalidate"}
+
+[[redirects]]
+  from = "/404"
+  to = "/404.html"
+  status = 200
 
 [[redirects]]
   from = "/*"
