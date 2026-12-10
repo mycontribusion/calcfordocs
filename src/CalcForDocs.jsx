@@ -17,6 +17,20 @@ import { FavoritesProvider, useFavorites } from './calculators/FavoritesContext'
 
 const BASE_URL = 'https://calcfordocs.vercel.app';
 
+// Mirrors buildDescription() in scripts/prerender.mjs — keep both in sync.
+function buildCalcDescription(calc) {
+  const clean = (calc.description || '').replace(/\s+/g, ' ').trim();
+  const idx = clean.indexOf('. ');
+  let output = (idx === -1 ? clean : clean.slice(0, idx + 1)).replace(/\.$/, '');
+  if (!output) {
+    return `${calc.name} – Free offline-capable medical calculator for doctors and healthcare professionals.`;
+  }
+  if (!/^(calculate|estimate|convert|assess|determine|compute|evaluate|interpret)/i.test(output)) {
+    output = `Calculate ${output}`;
+  }
+  return `${calc.name} – ${output}. Free offline-capable medical calculator for doctors and healthcare professionals.`;
+}
+
 
 const TabStarIcon = () => (
   <svg
@@ -280,7 +294,7 @@ function MainApp() {
     if (currentCalc) {
       return {
         title: `${currentCalc.name} – CalcForDocs`,
-        description: `${currentCalc.description} Free medical calculator for healthcare professionals. Keywords: ${currentCalc.keywords?.join(', ')}.`,
+        description: buildCalcDescription(currentCalc),
         canonical: `${BASE_URL}/calc/${currentCalc.id}`,
         image: `${BASE_URL}/calculator-icon.png`,
         keywords: currentCalc.keywords?.join(', '),

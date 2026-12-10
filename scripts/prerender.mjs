@@ -35,19 +35,67 @@ function escapeHtml(str) {
     .replace(/"/g, '"');
 }
 
+function firstSentence(text) {
+  if (!text) return '';
+  const clean = String(text).replace(/\s+/g, ' ').trim();
+  const idx = clean.indexOf('. ');
+  return (idx === -1 ? clean : clean.slice(0, idx + 1)).trim();
+}
+
+// Clean meta description: "{Name} – Calculate {primary output}. Free offline-capable..."
+function buildDescription(calc) {
+  const output = firstSentence(calc.description).replace(/\.$/, '');
+  if (!output) {
+    return `${calc.name} – Free offline-capable medical calculator for doctors and healthcare professionals.`;
+  }
+  const clause = /^(calculate|estimate|convert|assess|determine|compute|evaluate|interpret)/i.test(output)
+    ? output
+    : `Calculate ${output}`;
+  return `${calc.name} – ${clause}. Free offline-capable medical calculator for doctors and healthcare professionals.`;
+}
+
+// Crawler-friendly static HTML injected into #root (replaced by React on mount)
+function buildStaticRootHtml(calc) {
+  const overview = [calc.description, firstSentence(calc.guide)].filter(Boolean).join(' ');
+  const related = calculators
+    .filter((c) => c.id !== calc.id)
+    .map((c) => ({
+      c,
+      score: (c.keywords || []).filter((k) => (calc.keywords || []).includes(k)).length
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 6)
+    .map((x) => x.c);
+  const links = related
+    .map((c) => `<li><a href="/calc/${escapeHtml(c.id)}">${escapeHtml(c.name)}</a></li>`)
+    .join('');
+  return `<main><h1>${escapeHtml(calc.name)}</h1><p>${escapeHtml(overview)}</p><nav aria-label="Related calculators"><h2>Related Calculators</h2><ul>${links}</ul></nav></main>`;
+}
+
+function buildHomepageRootHtml() {
+  const links = calculators
+    .map((c) => `<li><a href="/calc/${escapeHtml(c.id)}">${escapeHtml(c.name)}</a></li>`)
+    .join('');
+  return `<main><h1>CalcForDocs – Free Medical Calculators for Doctors and Healthcare Professionals</h1><p>Free, professional medical calculators for doctors and healthcare professionals, including GCS, eGFR, BMI, CURB-65, SOFA, and 40+ clinical tools. All calculators work offline.</p><nav aria-label="All calculators"><h2>All Medical Calculators</h2><ul>${links}</ul></nav></main>`;
+}
+
+function injectRootHtml(html, rootHtml) {
+  return html.replace(/<div id="root"><\/div>/, `<div id="root">${rootHtml}</div>`);
+}
+
 function injectMetadata(html, { title, description, url, image, structuredData, hreflang, breadcrumbs }) {
   let updatedHtml = html;
 
-  // Replace <title>
+  // Replace <title> (data-rh="true" lets react-helmet-async adopt/replace it at runtime)
   if (title) {
-    updatedHtml = updatedHtml.replace(/<title>.*?<\/title>/is, `<title>${escapeHtml(title)}</title>`);
+    updatedHtml = updatedHtml.replace(/<title>.*?<\/title>/is, `<title data-rh="true">${escapeHtml(title)}</title>`);
   }
 
   // Meta description
   if (description) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+name=["']description["'][^>]*>/i,
-      `<meta name="description" content="${escapeHtml(description)}" />`
+      `<meta data-rh="true" name="description" content="${escapeHtml(description)}" />`
     );
   }
 
@@ -55,61 +103,91 @@ function injectMetadata(html, { title, description, url, image, structuredData, 
   if (title) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+property=["']og:title["'][^>]*>/i,
-      `<meta property="og:title" content="${escapeHtml(title)}" />`
+      `<meta data-rh="true" property="og:title" content="${escapeHtml(title)}" />`
     );
   }
   if (description) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+property=["']og:description["'][^>]*>/i,
-      `<meta property="og:description" content="${escapeHtml(description)}" />`
+      `<meta data-rh="true" property="og:description" content="${escapeHtml(description)}" />`
     );
   }
   if (url) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+property=["']og:url["'][^>]*>/i,
-      `<meta property="og:url" content="${escapeHtml(url)}" />`
+      `<meta data-rh="true" property="og:url" content="${escapeHtml(url)}" />`
     );
     updatedHtml = updatedHtml.replace(
       /<link\s+rel=["']canonical["'][^>]*>/i,
-      `<link rel="canonical" href="${escapeHtml(url)}" />`
+      `<link data-rh="true" rel="canonical" href="${escapeHtml(url)}" />`
+    );
+    updatedHtml = updatedHtml.replace(
+      /<meta\s+property=["']og:type["'][^>]*>/i,
+      `<meta data-rh="true" property="og:type" content="website" />`
     );
   }
   if (image) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+property=["']og:image["'][^>]*>/i,
-      `<meta property="og:image" content="${escapeHtml(image)}" />`
+      `<meta data-rh="true" property="og:image" content="${escapeHtml(image)}" />`
+    );
+    // Template also carries og:image:* dimension tags — tag them data-rh too,
+    // otherwise react-helmet-async appends duplicates at runtime.
+    updatedHtml = updatedHtml.replace(
+      /<meta\s+property=["']og:image:width["'][^>]*>/i,
+      `<meta data-rh="true" property="og:image:width" content="1200" />`
+    );
+    updatedHtml = updatedHtml.replace(
+      /<meta\s+property=["']og:image:height["'][^>]*>/i,
+      `<meta data-rh="true" property="og:image:height" content="630" />`
+    );
+    updatedHtml = updatedHtml.replace(
+      /<meta\s+property=["']og:image:alt["'][^>]*>/i,
+      `<meta data-rh="true" property="og:image:alt" content="${escapeHtml(title || '')}" />`
+    );
+    updatedHtml = updatedHtml.replace(
+      /<meta\s+property=["']og:image:type["'][^>]*>/i,
+      `<meta data-rh="true" property="og:image:type" content="image/png" />`
     );
   }
 
   // Twitter
+  updatedHtml = updatedHtml.replace(
+    /<meta\s+property=["']twitter:card["'][^>]*>/i,
+    `<meta data-rh="true" property="twitter:card" content="summary_large_image" />`
+  );
   if (title) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+property=["']twitter:title["'][^>]*>/i,
-      `<meta property="twitter:title" content="${escapeHtml(title)}" />`
+      `<meta data-rh="true" property="twitter:title" content="${escapeHtml(title)}" />`
     );
   }
   if (description) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+property=["']twitter:description["'][^>]*>/i,
-      `<meta property="twitter:description" content="${escapeHtml(description)}" />`
+      `<meta data-rh="true" property="twitter:description" content="${escapeHtml(description)}" />`
     );
   }
   if (url) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+property=["']twitter:url["'][^>]*>/i,
-      `<meta property="twitter:url" content="${escapeHtml(url)}" />`
+      `<meta data-rh="true" property="twitter:url" content="${escapeHtml(url)}" />`
     );
   }
   if (image) {
     updatedHtml = updatedHtml.replace(
       /<meta\s+property=["']twitter:image["'][^>]*>/i,
-      `<meta property="twitter:image" content="${escapeHtml(image)}" />`
+      `<meta data-rh="true" property="twitter:image" content="${escapeHtml(image)}" />`
+    );
+    updatedHtml = updatedHtml.replace(
+      /<meta\s+property=["']twitter:image:alt["'][^>]*>/i,
+      `<meta data-rh="true" property="twitter:image:alt" content="${escapeHtml(title || '')}" />`
     );
   }
 
   // Structured Data JSON-LD
   if (structuredData) {
-    const jsonLdScript = `<script type="application/ld+json">\n${JSON.stringify(structuredData, null, 2)}\n</script>`;
+    const jsonLdScript = `<script data-rh="true" type="application/ld+json">\n${JSON.stringify(structuredData, null, 2)}\n</script>`;
     updatedHtml = updatedHtml.replace(
       /<script\s+type=["']application\/ld\+json["']>[\s\S]*?<\/script>/i,
       jsonLdScript
@@ -119,7 +197,7 @@ function injectMetadata(html, { title, description, url, image, structuredData, 
   // hreflang tags
   if (hreflang) {
     const hreflangHtml = hreflang
-      .map(({ lang, href }) => `<link rel="alternate" hreflang="${escapeHtml(lang)}" href="${escapeHtml(href)}" />`)
+      .map(({ lang, href }) => `<link data-rh="true" rel="alternate" hreflang="${escapeHtml(lang)}" href="${escapeHtml(href)}" />`)
       .join('\n    ');
     // Insert before closing </head>
     updatedHtml = updatedHtml.replace(
@@ -130,7 +208,7 @@ function injectMetadata(html, { title, description, url, image, structuredData, 
 
   // Breadcrumb structured data
   if (breadcrumbs) {
-    const breadcrumbScript = `<script type="application/ld+json">\n${JSON.stringify(breadcrumbs, null, 2)}\n</script>`;
+    const breadcrumbScript = `<script data-rh="true" type="application/ld+json">\n${JSON.stringify(breadcrumbs, null, 2)}\n</script>`;
     // Insert before closing </head>, after existing JSON-LD
     updatedHtml = updatedHtml.replace(
       /<\/head>/i,
@@ -156,9 +234,7 @@ for (const calc of calculators) {
   const image = `${BASE_URL}/calculator-icon.png`;
 
   const title = `${calc.name} – CalcForDocs`;
-  const description = calc.description
-    ? `${calc.name} calculator for healthcare professionals. ${calc.description}`
-    : `${calc.name} – free medical calculator. Keywords: ${calc.keywords?.join(', ')}`;
+  const description = buildDescription(calc);
 
   const keywords = calc.keywords?.join(', ') || 'medical calculator';
 
@@ -220,15 +296,18 @@ for (const calc of calculators) {
     { lang: "x-default", href: url }
   ];
 
-  const finalHtml = injectMetadata(templateHtml, {
-    title,
-    description,
-    url,
-    image,
-    structuredData,
-    hreflang,
-    breadcrumbs
-  });
+  const finalHtml = injectRootHtml(
+    injectMetadata(templateHtml, {
+      title,
+      description,
+      url,
+      image,
+      structuredData,
+      hreflang,
+      breadcrumbs
+    }),
+    buildStaticRootHtml(calc)
+  );
 
   // Write to build/calc/:slug/index.html
   const calcDir = path.join(BUILD_DIR, 'calc', slug);
@@ -286,15 +365,18 @@ const homepageHreflang = [
   { lang: "x-default", href: `${BASE_URL}/` }
 ];
 
-const homepageHtml = injectMetadata(templateHtml, {
-  title: homepageTitle,
-  description: homepageDescription,
-  url: `${BASE_URL}/`,
-  image: `${BASE_URL}/calculator-icon.png`,
-  structuredData: homepageStructuredData,
-  hreflang: homepageHreflang,
-  breadcrumbs: homepageBreadcrumbs
-});
+const homepageHtml = injectRootHtml(
+  injectMetadata(templateHtml, {
+    title: homepageTitle,
+    description: homepageDescription,
+    url: `${BASE_URL}/`,
+    image: `${BASE_URL}/calculator-icon.png`,
+    structuredData: homepageStructuredData,
+    hreflang: homepageHreflang,
+    breadcrumbs: homepageBreadcrumbs
+  }),
+  buildHomepageRootHtml()
+);
 
 fs.writeFileSync(path.join(BUILD_DIR, 'index.html'), homepageHtml);
 console.log('✓ Prerendered: / (homepage)');
