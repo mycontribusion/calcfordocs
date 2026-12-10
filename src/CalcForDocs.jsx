@@ -454,10 +454,11 @@ function MainApp() {
           {/* 🌐 My Other Apps */}
           <MyOtherApps />
 
-          {/* 📝 Intro — the prose Google should snippet. Mirrors the
-              prerendered HTML in scripts/prerender.mjs (which React replaces
-              on mount); without this the footer disclaimer was the only
-              sentence in the rendered DOM and became the search snippet. */}
+          {/* 📝 Intro — visually hidden prose for Google's snippet (see
+              .site-intro in CalcForDocs.css). Mirrors the prerendered HTML in
+              scripts/prerender.mjs (which React replaces on mount); without
+              this the footer disclaimer was the only sentence in the rendered
+              DOM and became the search snippet. */}
           {activePanel !== "feedback" &&
             (currentCalc ? (
               <section className="site-intro">

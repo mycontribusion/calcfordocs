@@ -672,27 +672,20 @@ textarea::placeholder {
   text-decoration: underline;
 }
 
-/* Homepage / calculator intro prose (also the text Google snippets) */
+/* Homepage / calculator intro prose for Google's snippet + screen readers.
+   Visually hidden (not display:none, so crawlers/AT still read it) — it must
+   not take any space or alter the visible UI. */
 .site-intro {
-  text-align: center;
-  max-width: 720px;
-  margin: 4px auto 16px;
-  padding: 0 16px;
-}
-
-.site-intro h1 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -0.3px;
-  margin: 0 0 6px;
-  color: var(--text-primary);
-}
-
-.site-intro p {
-  font-size: 0.9rem;
-  line-height: 1.6;
-  color: var(--text-secondary);
-  margin: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .copyright {
