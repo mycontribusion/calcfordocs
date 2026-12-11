@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { useCalc, ResetButton } from "./CalcFields";
+import { useCalc, ResetButton, FormulaBox } from "./CalcFields";
 
 const INITIAL_STATE = {
   lmp: "",
@@ -44,6 +44,56 @@ export default function PregnancyCalculator() {
 
   return (
     <div className="calc-container">
+      <FormulaBox title="Pregnancy Dating & Assessment – Quick Notes">
+        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>Terminology</p>
+        <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
+          <li><strong>LMP:</strong> First day of the last menstrual period.</li>
+          <li><strong>EDD/EDC:</strong> Estimated date of delivery.</li>
+          <li><strong>EGA/GA:</strong> Gestational age, expressed in weeks + days.</li>
+          <li><strong>Embryonic age:</strong> Approximately EGA − 2 weeks.</li>
+        </ul>
+        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>Naegele&apos;s Rule</p>
+        <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
+          <li>EDD = LMP + 280 days (40 weeks).</li>
+          <li>Calendar shortcuts: January–February LMP: +9 months + 7 days; March–December LMP: +1 year − 3 months + 7 days.</li>
+          <li>Assumes a 28-day cycle with ovulation around day 14.</li>
+        </ul>
+        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>EGA from LMP</p>
+        <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
+          <li>Exact: Today − LMP, converted into weeks and days.</li>
+          <li>Quick estimate: 1 month ≈ 4 weeks; 3 months ≈ 13 weeks. Add remaining days to the estimated weeks.</li>
+        </ul>
+        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>Dating from Other Inputs</p>
+        <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
+          <li>From EDD: LMP = EDD − 280 days.</li>
+          <li>From EGA: LMP = Today − (weeks × 7 + days); EDD = LMP + 280 days.</li>
+        </ul>
+        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>Trimester Classification</p>
+        <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
+          <li>First: 0w0d–12w6d.</li>
+          <li>Second: 13w0d–27w6d.</li>
+          <li>Third: ≥28w0d.</li>
+        </ul>
+        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>LMP vs Ultrasound Dating (ACOG)</p>
+        <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
+          <li>Use ultrasound dating instead of LMP when the discrepancy exceeds: ≤8w6d: 5 days; 9w0d–13w6d: 7 days; 14w0d–15w6d: 7 days; 16w0d–21w6d: 10 days; 22w0d–27w6d: 14 days; ≥28w0d: 21 days.</li>
+          <li>First-trimester CRL is the most accurate ultrasound dating method.</li>
+        </ul>
+        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>Symphysis–Fundal Height (SFH)</p>
+        <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
+          <li>Applicable from 20–36 weeks.</li>
+          <li>Measure from the upper border of the symphysis pubis to the uterine fundus.</li>
+          <li>SFH in cm approximately corresponds to GA in weeks (±2 cm).</li>
+          <li>Fundal landmarks: 12 weeks – just above symphysis pubis; 16 weeks – midway to umbilicus; 20 weeks – at umbilicus.</li>
+          <li>Finger-breadth estimation: Using finger breadths to estimate the fundal level above or below the umbilicus.</li>
+        </ul>
+        <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>Other Adjustments</p>
+        <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
+          <li>Cycle length: Adjust EDD by (cycle length − 28) days.</li>
+        </ul>
+        <p style={{ margin: 0, fontSize: '0.75rem' }}><strong>Note:</strong> The calculator uses exact date arithmetic (+280 days); calendar shortcuts and month-based EGA estimates are approximate. SFH is a screening tool, not a substitute for accurate dating or ultrasound assessment.</p>
+      </FormulaBox>
+
       <div className="calc-box"><label className="calc-label">LMP:</label><input type="date" value={values.lmp} onChange={handleLMPChange} className="calc-input" /></div>
       <div className="calc-box"><label className="calc-label">EDD:</label><input type="date" value={values.edd} onChange={handleEDDChange} className="calc-input" /></div>
       <div className="calc-box">

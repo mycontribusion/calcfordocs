@@ -419,9 +419,14 @@
       "gestational age",
       "lmp",
       "ultrasound",
-      "uss"
+      "uss",
+      "naegele",
+      "due date",
+      "conception",
+      "sfh",
+      "fundal height"
     ],
-    "guide": "Calculate estimated gestational age (EGA) and estimated due date (EDD) from last menstrual period (LMP). EDD = LMP + 280 days. Trimester: <13 weeks First, 13–27 weeks Second, ≥28 weeks Third."
+    "guide": "Pregnancy Dating & Assessment Quick Notes. Terminology: LMP first day of last menstrual period; EDD/EDC estimated date of delivery; EGA/GA gestational age in weeks+days; embryonic age approx EGA - 2 weeks. Naegele's Rule: EDD = LMP + 280 days (40 weeks); calendar shortcuts Jan-Feb LMP +9 months +7 days, Mar-Dec LMP +1 year -3 months +7 days; assumes 28-day cycle, ovulation ~day 14. EGA from LMP exact: today - LMP in weeks+days (quick estimate 1 month approx 4 weeks, 3 months approx 13 weeks, plus remaining days). From EDD: LMP = EDD - 280 days. From EGA: LMP = today - (weeks x7 + days), EDD = LMP + 280 days. Trimester: First 0w0d-12w6d, Second 13w0d-27w6d, Third >=28w0d. LMP vs ultrasound (ACOG): use ultrasound dating when discrepancy exceeds 5 days (<=8w6d), 7 days (9w0d-15w6d), 10 days (16w0d-21w6d), 14 days (22w0d-27w6d), 21 days (>=28w0d); first-trimester CRL most accurate. SFH (symphysis-fundal height) 20-36 weeks: upper border of symphysis pubis to fundus, SFH cm approx GA weeks (+/-2 cm); fundal landmarks 12 weeks just above symphysis pubis, 16 weeks midway to umbilicus, 20 weeks at umbilicus; finger-breadth estimation of fundal level above/below umbilicus. Cycle length adjustment: EDD +/- (cycle length - 28) days. Calculator uses exact +280 days; SFH is screening only, not a substitute for dating/ultrasound."
   },
   {
     "name": "Bishop Score",
