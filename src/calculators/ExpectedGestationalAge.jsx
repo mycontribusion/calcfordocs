@@ -8,6 +8,70 @@ const INITIAL_STATE = {
   egaDays: "",
 };
 
+/**
+ * Expected symphysis–fundal height (SFH) for a given gestational age.
+ *
+ * SFH in cm (upper border of symphysis pubis to uterine fundus) approximately
+ * equals GA in weeks (±2 cm), but only between 20–36 weeks. Before 20 weeks
+ * the fundal landmark is used instead, interpolated in fingerbreadths
+ * between the 12-, 16- and 20-week landmarks for in-between weeks (e.g.
+ * ~1 fingerbreadth above symphysis pubis at 13 weeks); after 36 weeks
+ * fundal height plateaus (≈34–38 cm) and may fall with engagement/lightening,
+ * so it is unreliable for dating. Returns null for invalid/negative GA.
+ */
+function getExpectedSFH(egaWeeks, egaDays) {
+  const weeks = Number.parseInt(egaWeeks, 10);
+  const days = Number.parseInt(egaDays, 10) || 0;
+  if (Number.isNaN(weeks) || weeks < 0) return null;
+
+  if (weeks >= 20 && weeks <= 36) {
+    return {
+      label: "Expected SFH",
+      value: `${weeks - 2}–${weeks + 2} cm (≈${weeks} cm at ${weeks}w${days}d ±2 cm)${weeks === 20 ? " — fundus at umbilicus" : ""}`,
+    };
+  }
+  if (weeks > 36) {
+    return {
+      label: "Expected SFH",
+      value: "Not applicable after 36 weeks",
+    };
+  }
+  if (weeks >= 17) {
+    return {
+      label: "Expected fundal level",
+      value: weeks === 19
+        ? "Approx. 1 fingerbreadth below umbilicus, rising toward umbilicus at 20 weeks"
+        : weeks === 18
+          ? "Approx. 2 fingerbreadths below umbilicus, rising toward umbilicus at 20 weeks"
+          : "Approx. 2–3 fingerbreadths below umbilicus, rising toward umbilicus at 20 weeks",
+    };
+  }
+  if (weeks === 16) {
+    return {
+      label: "Expected fundal level",
+      value: "Midway between symphysis pubis and umbilicus",
+    };
+  }
+  if (weeks >= 13) {
+    return {
+      label: "Expected fundal level",
+      value: weeks === 13
+        ? "Approx. 1 fingerbreadth above symphysis pubis, rising toward midway at 16 weeks"
+        : "Approx. 2 fingerbreadths above symphysis pubis, rising toward midway at 16 weeks",
+    };
+  }
+  if (weeks === 12) {
+    return {
+      label: "Expected fundal level",
+      value: "Just above symphysis pubis",
+    };
+  }
+  return {
+    label: "Expected fundal level",
+    value: "In pelvis — not yet palpable abdominally",
+  };
+}
+
 export default function PregnancyCalculator() {
   const { values, updateFields, reset } = useCalc(INITIAL_STATE);
   const today = new Date();
@@ -41,6 +105,9 @@ export default function PregnancyCalculator() {
     const eddDate = new Date(lmpDate); eddDate.setDate(eddDate.getDate() + 280);
     updateFields({ egaWeeks: w, egaDays: d, lmp: lmpDate.toISOString().split("T")[0], edd: eddDate.toISOString().split("T")[0] });
   };
+
+  const egaWeeksNum = Number.parseInt(values.egaWeeks, 10);
+  const expectedSFH = getExpectedSFH(values.egaWeeks, values.egaDays);
 
   return (
     <div className="calc-container">
@@ -83,9 +150,10 @@ export default function PregnancyCalculator() {
         <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
           <li>Applicable from 20–36 weeks.</li>
           <li>Measure from the upper border of the symphysis pubis to the uterine fundus.</li>
-          <li>SFH in cm approximately corresponds to GA in weeks (±2 cm).</li>
+          <li>SFH in cm approximately corresponds to GA in weeks (±2 cm) — the result panel shows this expected range at 20–36 weeks (e.g. 24 weeks: 22–26 cm).</li>
+          <li>Before 20 weeks the result panel shows the fundal landmark instead of a cm range; after 36 weeks SFH plateaus (≈34–38 cm) and may fall with engagement, so no range is shown.</li>
           <li>Fundal landmarks: 12 weeks – just above symphysis pubis; 16 weeks – midway to umbilicus; 20 weeks – at umbilicus.</li>
-          <li>Finger-breadth estimation: Using finger breadths to estimate the fundal level above or below the umbilicus.</li>
+          <li>Finger-breadth estimation: Between landmarks, the fundal level can be interpolated in fingerbreadths — above the symphysis pubis at 12–16 weeks (e.g. ~1 fingerbreadth above symphysis at 13 weeks, ~2 at 14–15 weeks) and below the umbilicus at 16–20 weeks (e.g. ~2–3 fingerbreadths below umbilicus at 17 weeks, ~1 at 19 weeks). Approximate only — varies with examiner finger width, bladder filling and habitus; not for precise dating.</li>
         </ul>
         <p style={{ margin: "0 0 4px 0", fontWeight: 600 }}>Other Adjustments</p>
         <ul style={{ margin: "0 0 6px", paddingLeft: 18, fontSize: '0.75rem' }}>
@@ -104,9 +172,12 @@ export default function PregnancyCalculator() {
         </div>
       </div>
       <ResetButton onClick={reset} />
-      {values.egaWeeks !== "" && (
+      {values.egaWeeks !== "" && !Number.isNaN(egaWeeksNum) && (
         <div className="calc-result" style={{ marginTop: 16 }}>
-          <p>Trimester: {values.egaWeeks < 13 ? "First" : values.egaWeeks < 28 ? "Second" : "Third"}</p>
+          <p>Trimester: {egaWeeksNum < 13 ? "First" : egaWeeksNum < 28 ? "Second" : "Third"}</p>
+          {expectedSFH && (
+            <p><strong>{expectedSFH.label}:</strong> {expectedSFH.value}</p>
+          )}
         </div>
       )}
     </div>
