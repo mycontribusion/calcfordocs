@@ -90,6 +90,128 @@
   box-shadow: var(--shadow-active);
 }
 
+/* Hybrid date input (text + custom calendar button + native picker) */
+.calc-date-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.calc-date-segments {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  padding-right: 46px;
+}
+
+.calc-date-segment {
+  text-align: center;
+}
+
+.calc-date-segment--day,
+.calc-date-segment--month {
+  width: 3.4rem;
+  flex: 0 0 auto;
+}
+
+.calc-date-segment--year {
+  width: 5.4rem;
+  flex: 0 0 auto;
+}
+
+.calc-date-separator {
+  color: var(--text-secondary);
+  font-weight: 600;
+  user-select: none;
+}
+
+.calc-date-segments--invalid .calc-date-segment {
+  border-color: var(--status-error);
+}
+
+.calc-date-segment.calc-input-invalid {
+  color: var(--status-error);
+  border-color: var(--status-error);
+  font-weight: 700;
+}
+
+.calc-date-picker-btn {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.calc-date-picker-btn:hover {
+  color: var(--primary);
+}
+
+.calc-date-picker-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: -4px;
+  color: var(--primary);
+}
+
+.calc-date-native-picker {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.calc-date-native-picker--interactive {
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 3;
+}
+
+.calc-date-native-picker--interactive::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+.calc-input.calc-input-invalid {
+  border-color: var(--status-error);
+}
+
+.calc-input.calc-input-invalid:focus {
+  border-color: var(--status-error);
+  box-shadow: 0 0 0 3px var(--status-error-bg);
+}
+
 /* ==========================================================================
    CALCULATOR RESULT HIGHLIGHT PANEL
    ========================================================================== */
