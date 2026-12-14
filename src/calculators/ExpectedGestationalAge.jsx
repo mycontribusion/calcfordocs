@@ -763,7 +763,7 @@ export default function PregnancyCalculator() {
     }
 
     const weeksRes = validateEgaWeeks(rawWeeks);
-    const daysRes = validateEgaDays(rawDays, { allowEmptyAsZero: weeksRes.status === "valid" });
+    const daysRes = validateEgaDays(rawDays, { allowEmptyAsZero: weeksRes.status !== "invalid" });
     const weeksInvalid = weeksRes.status === "invalid";
     const daysInvalid = daysRes.status === "invalid";
 
@@ -778,13 +778,8 @@ export default function PregnancyCalculator() {
       return;
     }
 
-    if (weeksRes.status === "empty") {
-      setFieldErrors({ ...NO_ERRORS });
-      setSegmentErrors({ ...NO_SEGMENT_ERRORS });
-      return;
-    }
-
-    const weeks = weeksRes.value;
+    // Days alone (with weeks left empty) also updates the dates, as 0 weeks.
+    const weeks = weeksRes.status === "empty" ? 0 : weeksRes.value;
     const days = daysRes.value;
     if (!isValidCalculatedEGA(weeks, days)) {
       setFieldErrors({ ...NO_ERRORS, egaWeeks: true, egaDays: true });
