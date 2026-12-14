@@ -1,7 +1,5 @@
 # CalcForDocs
 
-## Overview
-
 **CalcForDocs** is an offline-first, web-based clinical decision support platform designed to provide fast, reliable medical calculators for frontline healthcare workers, especially in low-resource and low-connectivity settings.
 
 The platform removes common access barriers by working on **any device with a web browser**, requiring **no app store installation**, **no user accounts**, and **no continuous internet connection**.
@@ -37,12 +35,16 @@ The platform is intentionally lightweight and resilient, designed to function in
 
 ## Key Features
 
-* Evidence-based medical calculators (e.g. CURB-65, qSOFA, SOFA, pediatric and emergency tools)
+* **50+ evidence-based medical calculators** (e.g. CURB-65, qSOFA, SOFA, pediatric and emergency tools)
 * Clear scoring systems with clinical interpretation
 * Installable as a Progressive Web App (PWA)
 * Offline access via service workers
 * Responsive design for mobile, tablet, and desktop devices
 * Clinician-centered UX optimized for speed and clarity
+* Global search across all calculators
+* Favorites for quick access to frequently used tools
+* Dark mode support
+* In-app feedback and install guidance
 
 ---
 
@@ -76,6 +78,61 @@ CalcForDocs aims to:
 * Ongoing development informed by frontline clinical feedback
 
 Website: [https://calcfordocs.vercel.app/](https://calcfordocs.vercel.app/)
+
+---
+
+## Tech Stack
+
+* **React 19** with Vite for the frontend build tool
+* **PWA** via `vite-plugin-pwa` and Workbox (service workers for offline access)
+* **Capacitor** for Android native wrapper
+* **Vercel** (primary hosting) and **Netlify** (redirects/fallback)
+* Static prerendering for SEO-friendly calculator pages
+
+---
+
+## Development
+
+### Prerequisites
+
+* Node.js (v18+ recommended)
+* npm
+
+### Install dependencies
+
+```bash
+npm install
+```
+
+### Run the development server
+
+```bash
+npm start
+```
+
+### Build for production
+
+```bash
+npm run build
+```
+
+The build output goes to the `build/` directory and includes prerendered static pages via `scripts/prerender.mjs`.
+
+### Preview the production build
+
+```bash
+npm run preview
+```
+
+---
+
+## Deployment
+
+CalcForDocs is deployed on **Vercel** (primary) with **Netlify** handling redirects and fallback routing:
+
+* `vercel.json` — Vercel rewrites and function configuration
+* `netlify.toml` — Netlify build command, publish directory, and redirect rules
+* `capacitor.config.ts` — Capacitor configuration for the Android wrapper
 
 ---
 
